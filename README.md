@@ -1,0 +1,34 @@
+# n8n工作流生成助手
+
+当前版本 **1.0.0**，独立维护的中文自包含Skill。整合官方/社区方法与真实项目经验，帮助生成、修改、调试和验证n8n工作流。
+
+支持Webhook/API、定时任务、批量分页、Excel/CSV及二进制、Data Tables、AI/RAG/工具调用、错误恢复与交付。保留最新导出，重点检查数据完整性、字段优先级、真实HTTP返回及错误原因。没有MCP时可交付离线候选，不虚构线上验证。
+
+本项目不是n8n官方产品。来源、固定提交和许可见[来源说明](skill/n8n-workflow-assistant/references/sources-and-licenses.md)；不含公司业务规则、生产配置或密钥。无需安装其他Skill。
+
+## 下载和使用
+
+- [WorkBuddy专用最新版](https://github.com/EnderZhou/n8n-workflow-assistant/releases/latest/download/n8n-workflow-assistant-WorkBuddy-latest.zip)
+- [通用最新版](https://github.com/EnderZhou/n8n-workflow-assistant/releases/latest/download/n8n-workflow-assistant-latest.zip)
+- [版本清单](https://github.com/EnderZhou/n8n-workflow-assistant/releases/latest/download/latest.json)
+
+WorkBuddy包根目录为SKILL.md，所有资源路径至多两段，并含必填中英文元数据。通用包使用标准name/description入口。平台审核尚待实际提交，离线通过不等于审核通过。
+
+从源码安装时复制skill/n8n-workflow-assistant目录到客户端技能目录；两个ZIP不要同时重复安装。Python 3.10+用于生成/打包，Node 18+用于JavaScript校验。可选真实模板解析器不随包安装。
+
+示例：“根据需求生成Webhook工作流”“基于这份导出修复丢行”“检查批处理、表达式、错误出口与凭据绑定”“设计一个受控AI工具流程”。
+
+## 本地验证
+
+```text
+python tools/test_release.py
+python tools/build_release.py
+```
+
+实际工作流辅助命令在SKILL.md中。脚本不调用实例、不执行真实业务、不发送通知。仅内置两个安全脚手架，不承诺任意节点版本已经导入测试。
+
+## 验证层级
+
+静态JSON与Code语法、真实表达式解析、目标实例schema/导入回读、运行回归、上线分别记录。检查器覆盖高价值常见故障而非全部n8n语义；无解析器时明确报告未完成。
+
+原创内容MIT；第三方许可副本随包提供，参见LICENSE和NOTICE。

@@ -1,0 +1,151 @@
+"""Offline release regression. No workflow execution or service calls."""
+import copy
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILL = ROOT / 'skill/n8n-workflow-assistant'
+NODE = os.environ.get('N8N_SKILL_NODE') or shutil.which('node')
+SPEC = importlib.util.spec_from_file_location('build_release', ROOT / 'tools/build_release.py')
+builder = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(builder)
+passed = []
+
+
+def run(arguments, expected=0):
+    result = subprocess.run(arguments, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=45)
+    assert result.returncode == expected, (arguments, result.returncode, result.stdout, result.stderr)
+    return result.stdout
+
+
+def main():
+    assert NODE, 'Node >=18 required for release checks'
+    manifest = json.loads((SKILL / 'assets/skill-version.json').read_text(encoding='utf-8'))
+    assert manifest['version'] == '1.0.0' and manifest['external_skill_dependencies'] == []
+    passed.append('version-and-independent-skill')
+    for file in SKILL.rglob('*'):
+        if not file.is_file() or '__pycache__' in file.parts or file.suffix == '.pyc':
+            continue
+        text = file.read_text(encoding='utf-8-sig')
+        assert not re.search(r'leapmotor\.com|requested_ttype|LP-Windows|工号38174|\b(?:sk-|ghp_|gho_)[A-Za-z0-9_-]{20,}|[CD]:[/\\]', text, re.I), file.name
+        if file.suffix == '.py':
+            compile(text, str(file), 'exec')
+        if file.suffix == '.json':
+            json.loads(text)
+    passed.append('public-content-and-source-syntax')
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        examples = {}
+        for pattern in ['manual', 'webhook']:
+            target = tmp / (pattern + '.json')
+            run([sys.executable, str(SKILL / 'scripts/create_workflow.py'), str(target), '--pattern', pattern])
+            w = json.loads(target.read_text(encoding='utf-8'))
+            assert w['active'] is False and w['pinData'] == {}
+            examples[pattern] = w
+            assert len({n['id'] for n in w['nodes']}) == len(w['nodes'])
+            passed.append('generate-safe-' + pattern)
+        # Prevent silent overwrite of a user's work.
+        run([sys.executable, str(SKILL / 'scripts/create_workflow.py'), str(tmp / 'manual.json')], expected=2)
+        passed.append('refuse-overwrite')
+        run([sys.executable, str(SKILL / 'scripts/create_workflow.py'), str(tmp / 'invalid.json'), '--webhook-path', '../escape'], expected=2)
+        passed.append('reject-invalid-webhook-path')
+        def validate(w, code=None, strict=False):
+            p = tmp / 'case.json'
+            p.write_text(json.dumps(w, ensure_ascii=False), encoding='utf-8')
+            args = [NODE, str(SKILL / 'scripts/validate_workflow.mjs'), str(p)] + (['--strict'] if strict else [])
+            result = json.loads(run(args, expected=1 if code else 0))
+            if code:
+                assert code in {i['code'] for i in result['issues']}, result
+            assert result.get('live_executed', False) is False
+            return result
+        manual = examples['manual']
+        assert validate(manual, strict=True)['status'] == 'passed'
+        passed.append('valid-manual')
+        webhook = examples['webhook']
+        report = validate(webhook)
+        assert report['expression_status'] in ['not_checked', 'parsed']
+        passed.append('honest-expression-validation-status')
+        # Force a parser-absent root, independent of development machine installs.
+        p = tmp / 'expression.json'; p.write_text(json.dumps(webhook), encoding='utf-8')
+        report = json.loads(run([NODE, str(SKILL / 'scripts/validate_workflow.mjs'), str(p), '--parser-root', str(tmp / 'missing-parser'), '--require-expression-parser'], expected=1))
+        assert report['expression_status'] == 'not_checked' and report['expressions_parsed'] == 0
+        passed.append('require-real-parser-fails-when-unavailable')
+        cases = []
+        w = copy.deepcopy(manual); w['nodes'][1]['name'] = w['nodes'][0]['name']; cases.append(('duplicate-node','duplicate_node_name',w))
+        w = copy.deepcopy(manual); w['nodes'][1]['id'] = w['nodes'][0]['id']; cases.append(('duplicate-id','duplicate_node_id',w))
+        w = copy.deepcopy(manual); w['connections']['Manual']['main'][0][0]['node'] = 'Missing'; cases.append(('missing-target','missing_connection_target',w))
+        w = copy.deepcopy(manual); w['connections']['NoSource'] = {'main': []}; cases.append(('missing-source','missing_connection_source',w))
+        w = copy.deepcopy(manual); w['connections']['Manual']['main'] = {}; cases.append(('invalid-ports','invalid_output_ports',w))
+        w = copy.deepcopy(manual); w['nodes'][1]['parameters']['jsCode'] = 'return {'; cases.append(('bad-code','invalid_code_javascript',w))
+        w = copy.deepcopy(manual); w['nodes'][1]['executeOnce'] = True; cases.append(('execute-once-truncation','execute_once_truncates_batch',w))
+        w = copy.deepcopy(manual); w['nodes'][1]['onError'] = 'continueErrorOutput'; cases.append(('unwired-error','unwired_error_output',w))
+        w = copy.deepcopy(manual); w['nodes'][1]['parameters']['value'] = "={{ $('Absent').first().json.id }}"; cases.append(('missing-reference','missing_named_reference',w))
+        w = copy.deepcopy(manual); w['nodes'][1]['parameters']['password'] = 'synthetic-password'; cases.append(('secret-field','possible_secret_field',w))
+        w = copy.deepcopy(manual); w['nodes'][1]['parameters']['headerParameters'] = {'parameters':[{'name':'api-token','value':'synthetic-secret-never-print'}]}; cases.append(('secret-header','literal_sensitive_header',w))
+        w = copy.deepcopy(manual); w['nodes'][1]['parameters']['jsCode'] = "const token='sk-" + 'A'*24 + "'; return [];"; cases.append(('inline-secret','possible_inline_secret',w))
+        w = copy.deepcopy(webhook); w['nodes'] = w['nodes'][:-1]; w['connections']['Build Response'] = {'main':[]}; cases.append(('missing-responder','missing_webhook_responder',w))
+        w = copy.deepcopy(manual); w['connections']['Manual']['main'][0][0]['index'] = -1; cases.append(('invalid-input-index','invalid_target_index',w))
+        for label, code, w in cases:
+            result = validate(w, code)
+            assert 'synthetic-secret-never-print' not in json.dumps(result)
+            passed.append(label)
+        p = tmp / 'malformed.json'; p.write_text('{broken', encoding='utf-8')
+        assert 'invalid_json_or_file' in run([NODE,str(SKILL/'scripts/validate_workflow.mjs'),str(p)],expected=1)
+        passed.append('invalid-json')
+        w = copy.deepcopy(manual); w['nodes'][1]['parameters']['jsCode'] = "throw Error('THIS_CODE_MUST_NOT_EXECUTE');"
+        assert validate(w)['status'] == 'passed'
+        passed.append('code-is-compiled-not-executed')
+        # The diff must identify changed fields without echoing their values.
+        before = tmp / 'before.json'; after = tmp / 'after.json'
+        before.write_text(json.dumps(manual),encoding='utf-8')
+        w=copy.deepcopy(manual);w['nodes'][1]['parameters']['private'] = 'PRIVATE-VALUE-DO-NOT-PRINT'
+        after.write_text(json.dumps(w),encoding='utf-8')
+        text=run([sys.executable,str(SKILL/'scripts/compare_workflows.py'),str(before),str(after)])
+        assert 'PRIVATE-VALUE-DO-NOT-PRINT' not in text and len(json.loads(text)['changedNodes'])==1
+        passed.append('diff-redacts-values')
+        result = builder.build(tmp / 'dist')
+        for mode in ['standard','workbuddy']:
+            pkg=tmp/'dist'/result['packages'][mode]['file']
+            builder.validate_archive(pkg,manifest['version'],mode=='workbuddy')
+            extracted=tmp/mode
+            with zipfile.ZipFile(pkg) as z:z.extractall(extracted)
+            run([sys.executable,str(extracted/'scripts/smoke_test.py')])
+            passed.append('actual-extracted-package-'+mode)
+        wb=tmp/'dist'/result['packages']['workbuddy']['file']
+        with zipfile.ZipFile(wb) as z: original={n:z.read(n) for n in z.namelist()}
+        for key in builder.REQUIRED:
+            text=original['SKILL.md'].decode('utf-8');head,body=text.split('---',2)[1:]
+            for replace in [None,key+': ""']:
+                lines=[replace if line.startswith(key+':') else line for line in head.splitlines()]
+                modified='---\n'+'\n'.join(line for line in lines if line is not None)+'\n---\n'+body
+                broken=tmp/'broken.zip'
+                with zipfile.ZipFile(broken,'w') as z:
+                    for n,data in original.items():z.writestr(n,modified if n=='SKILL.md' else data)
+                try:builder.validate_archive(broken,manifest['version'],True)
+                except ValueError:pass
+                else:raise AssertionError('Missing/blank metadata accepted: '+key)
+                passed.append('metadata-'+key+('-missing' if replace is None else '-empty'))
+        for mode in ['missing-resource','deep-path']:
+            broken=tmp/'broken-resource.zip'
+            with zipfile.ZipFile(broken,'w') as z:
+                for n,data in original.items():
+                    if mode=='missing-resource' and n=='references/batch-state-files.md':continue
+                    z.writestr(n,data)
+                if mode=='deep-path':z.writestr('assets/nested/bad.json','{}')
+            try:builder.validate_archive(broken,manifest['version'],True)
+            except ValueError:pass
+            else:raise AssertionError(mode+' accepted')
+            passed.append('reject-'+mode)
+    print(json.dumps({'passed':len(passed),'tests':passed,'live_calls':False},ensure_ascii=False,indent=2))
+
+
+if __name__ == '__main__':
+    main()

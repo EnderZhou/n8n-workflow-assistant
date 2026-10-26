@@ -1,0 +1,6 @@
+n8n Workflow Assistant — independent project by 周鹏 (EnderZhou).
+Original content: MIT. Third-party rights are retained.
+Conceptual sources: n8n-io/skills (Apache-2.0), n8n GmbH and contributors;
+czlonkowski/n8n-skills (MIT), Romuald Członkowski and contributors.
+See skill/n8n-workflow-assistant/assets/source-records.json and bundled license copies.
+No upstream hooks, complete upstream skill modules, trademarks or production workflow exports are redistributed.
