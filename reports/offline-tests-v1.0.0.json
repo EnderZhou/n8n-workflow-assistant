@@ -1,5 +1,5 @@
 {
-  "passed": 46,
+  "passed": 48,
   "tests": [
     "version-and-independent-skill",
     "public-content-and-source-syntax",
@@ -10,6 +10,8 @@
     "valid-manual",
     "honest-expression-validation-status",
     "require-real-parser-fails-when-unavailable",
+    "actual-expression-parser-valid",
+    "actual-expression-parser-invalid",
     "duplicate-node",
     "duplicate-id",
     "missing-target",

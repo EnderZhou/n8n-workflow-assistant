@@ -1,5 +1,6 @@
 """Offline release regression. No workflow execution or service calls."""
 import copy
+import argparse
 import importlib.util
 import json
 import os
@@ -26,7 +27,7 @@ def run(arguments, expected=0):
     return result.stdout
 
 
-def main():
+def main(parser_root=None):
     assert NODE, 'Node >=18 required for release checks'
     manifest = json.loads((SKILL / 'assets/skill-version.json').read_text(encoding='utf-8'))
     assert manifest['version'] == '1.0.0' and manifest['external_skill_dependencies'] == []
@@ -78,6 +79,16 @@ def main():
         report = json.loads(run([NODE, str(SKILL / 'scripts/validate_workflow.mjs'), str(p), '--parser-root', str(tmp / 'missing-parser'), '--require-expression-parser'], expected=1))
         assert report['expression_status'] == 'not_checked' and report['expressions_parsed'] == 0
         passed.append('require-real-parser-fails-when-unavailable')
+        if parser_root:
+            for label, expression, expected in [('valid', '={{ $json }}', 0), ('invalid', '={{ 1 + }}', 1)]:
+                real_case = copy.deepcopy(webhook)
+                real_case['nodes'][-1]['parameters']['responseBody'] = expression
+                p.write_text(json.dumps(real_case), encoding='utf-8')
+                result = json.loads(run([NODE,str(SKILL/'scripts/validate_workflow.mjs'),str(p),
+                                         '--parser-root',str(parser_root),'--require-expression-parser'], expected=expected))
+                assert result['parser_version']
+                assert result['expression_status'] == ('parsed' if expected == 0 else 'failed')
+                passed.append('actual-expression-parser-'+label)
         cases = []
         w = copy.deepcopy(manual); w['nodes'][1]['name'] = w['nodes'][0]['name']; cases.append(('duplicate-node','duplicate_node_name',w))
         w = copy.deepcopy(manual); w['nodes'][1]['id'] = w['nodes'][0]['id']; cases.append(('duplicate-id','duplicate_node_id',w))
@@ -148,4 +159,6 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--parser-root', type=Path, help='Optional trusted runtime containing @n8n/tournament')
+    main(parser.parse_args().parser_root)

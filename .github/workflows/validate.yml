@@ -16,4 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: python tools/test_release.py
+      - name: Install isolated expression parser for regression
+        run: npm install --prefix "$RUNNER_TEMP/n8n-parser" --ignore-scripts --no-audit --no-fund @n8n/tournament@1.13.0
+      - name: Run offline tests including actual expression parsing
+        run: python tools/test_release.py --parser-root "$RUNNER_TEMP/n8n-parser"
