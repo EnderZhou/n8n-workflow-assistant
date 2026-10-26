@@ -1,0 +1,23 @@
+{
+  "skillVersion": "1.0.0",
+  "checkedAt": "2026-10-26",
+  "archiveFiles": 22,
+  "maxArchivePathParts": 2,
+  "workbuddyRequiredMetadataFields": 8,
+  "externalSkillDependencies": [],
+  "expressionParserTested": {
+    "package": "@n8n/tournament",
+    "version": "1.13.0",
+    "validAccepted": true,
+    "invalidRejected": true
+  },
+  "templateNodeVersions": {
+    "code": 2,
+    "webhook": 2.1,
+    "respondToWebhook": 1.4
+  },
+  "templatesAreSynthetic": true,
+  "targetN8nImportVerified": false,
+  "workbuddyReviewApproved": false,
+  "secretsIncluded": false
+}
