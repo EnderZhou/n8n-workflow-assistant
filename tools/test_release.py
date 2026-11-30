@@ -35,6 +35,11 @@ def main(parser_root=None):
     for file in SKILL.rglob('*'):
         if not file.is_file() or '__pycache__' in file.parts or file.suffix == '.pyc':
             continue
+        if file == SKILL / 'assets/skill-avatar.png':
+            data = file.read_bytes()
+            assert data.startswith(b'\x89PNG\r\n\x1a\n') and len(data) <= 500000
+            assert data[16:24] == bytes.fromhex('0000020000000200')
+            continue
         text = file.read_text(encoding='utf-8-sig')
         assert not re.search(r'leapmotor\.com|requested_ttype|LP-Windows|工号38174|\b(?:sk-|ghp_|gho_)[A-Za-z0-9_-]{20,}|[CD]:[/\\]', text, re.I), file.name
         if file.suffix == '.py':
