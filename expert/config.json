@@ -1,0 +1,76 @@
+{
+  "name": "n8n-workflow-expert",
+  "version": "1.2.0",
+  "description": "N8N automation workflow expert for workflow JSON design, API and Webhook integration, batch and file processing, AI tools and execution troubleshooting.",
+  "author": {
+    "name": "周鹏",
+    "email": "8674537+EnderZhou@users.noreply.github.com"
+  },
+  "agents": [
+    "./agents/n8n-workflow-expert.md"
+  ],
+  "expertType": "agent",
+  "agentName": "n8n-workflow-expert",
+  "skills": [
+    "./skills/n8n-workflow-assistant"
+  ],
+  "homepage": "https://github.com/EnderZhou/n8n-workflow-assistant",
+  "license": "MIT",
+  "displayName": {
+    "zh": "N8N自动化工作流专家",
+    "en": "N8N Expert"
+  },
+  "profession": {
+    "zh": "N8N自动化工程师",
+    "en": "N8N Engineer"
+  },
+  "displayDescription": {
+    "zh": "N8N自动化工作流专家，支持接口集成、批量文件处理、智能工具编排与执行排障，交付可验证的流程方案。",
+    "en": "N8N automation workflows: connect APIs and Webhooks, process batches and files, orchestrate AI tools and troubleshoot execution with verifiable JSON."
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "02-Engineering",
+  "defaultInitPrompt": {
+    "zh": "根据我的业务需求设计 N8N 自动化工作流，生成待导入验证的 JSON，并说明触发方式与凭据绑定项。",
+    "en": "Design an N8N workflow from my requirements, generate candidate import JSON and explain triggers and credential bindings."
+  },
+  "plugin": "n8n-workflow-expert",
+  "tags": [
+    {
+      "zh": "N8N自动化工作流",
+      "en": "N8N Automation"
+    },
+    {
+      "zh": "接口集成与批处理",
+      "en": "API Integration and Batching"
+    },
+    {
+      "zh": "AI工具与执行排障",
+      "en": "AI Tools and Debugging"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "zh": "根据我的业务需求设计 N8N 自动化工作流，生成待导入验证的 JSON，并说明触发方式与凭据绑定项。",
+      "en": "Design an N8N workflow from my requirements, generate candidate import JSON and explain triggers and credential bindings."
+    },
+    {
+      "zh": "结合 N8N 工作流 JSON 和失败执行记录，排查表达式、节点输入输出、批量丢行及错误分支，输出修复方案。",
+      "en": "Analyze an N8N export and failed execution records for expression, node-data, dropped-item and error-path issues, then propose fixes."
+    },
+    {
+      "zh": "用 N8N 设计一个接收 Excel/CSV、分页查询接口并汇总结果的流程，考虑限流、失败重试和重复处理。",
+      "en": "Design an N8N workflow to process Excel or CSV, query paginated APIs and aggregate results with rate limits, retries and deduplication."
+    }
+  ],
+  "keywords": [
+    "N8N",
+    "n8n",
+    "自动化",
+    "工作流",
+    "Webhook",
+    "API",
+    "AI Agent",
+    "JSON"
+  ]
+}

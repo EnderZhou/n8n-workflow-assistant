@@ -30,14 +30,14 @@ def run(arguments, expected=0):
 def main(parser_root=None):
     assert NODE, 'Node >=18 required for release checks'
     manifest = json.loads((SKILL / 'assets/skill-version.json').read_text(encoding='utf-8'))
-    assert manifest['version'] == '1.0.0' and manifest['external_skill_dependencies'] == []
+    assert manifest['version'] == '1.2.0' and manifest['external_skill_dependencies'] == []
     passed.append('version-and-independent-skill')
     for file in SKILL.rglob('*'):
         if not file.is_file() or '__pycache__' in file.parts or file.suffix == '.pyc':
             continue
         if file == SKILL / 'assets/skill-avatar.png':
             data = file.read_bytes()
-            assert data.startswith(b'\x89PNG\r\n\x1a\n') and len(data) <= 500000
+            assert data.startswith(bytes.fromhex('89504e470d0a1a0a')) and len(data) <= 500000
             assert data[16:24] == bytes.fromhex('0000020000000200')
             continue
         text = file.read_text(encoding='utf-8-sig')
@@ -47,7 +47,19 @@ def main(parser_root=None):
         if file.suffix == '.json':
             json.loads(text)
     passed.append('public-content-and-source-syntax')
-    with tempfile.TemporaryDirectory() as tmp:
+    contract_result = json.loads(run([sys.executable, str(ROOT / 'tools/test_contracts.py')]))
+    assert contract_result['passed'] >= 42 and contract_result['live_calls'] is False
+    passed.extend('contract:' + name for name in contract_result['tests'])
+    graph_result = json.loads(run([sys.executable, str(ROOT / 'tools/test_local_r2.py')]))
+    assert graph_result['passed'] >= 56 and graph_result['live_calls'] is False
+    passed.extend('local-r2:' + name for name in graph_result['tests'])
+    r3_result = json.loads(run([sys.executable, str(ROOT / 'tools/test_local_r3.py')]))
+    assert r3_result['passed'] >= 17 and r3_result['live_calls'] is False
+    passed.extend('local-r3:' + name for name in r3_result['tests'])
+    r4_result = json.loads(run([sys.executable, str(ROOT / 'tools/test_local_r4.py')]))
+    assert r4_result['passed'] >= 9 and r4_result['live_calls'] is False
+    passed.extend('local-r4:' + name for name in r4_result['tests'])
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         tmp = Path(tmp)
         examples = {}
         for pattern in ['manual', 'webhook']:
@@ -128,6 +140,11 @@ def main(parser_root=None):
         assert 'PRIVATE-VALUE-DO-NOT-PRINT' not in text and len(json.loads(text)['changedNodes'])==1
         passed.append('diff-redacts-values')
         result = builder.build(tmp / 'dist')
+        expert_spec=importlib.util.spec_from_file_location('build_expert', ROOT/'tools/build_expert.py')
+        expert_builder=importlib.util.module_from_spec(expert_spec);expert_spec.loader.exec_module(expert_builder)
+        expert_report=expert_builder.build(tmp/'dist')
+        assert expert_report['version']==manifest['version'] and expert_report['embedded_skill_byte_identical']
+        passed.append('expert-version-embedded-bytes-and-extracted-smoke')
         for mode in ['standard','workbuddy']:
             pkg=tmp/'dist'/result['packages'][mode]['file']
             builder.validate_archive(pkg,manifest['version'],mode=='workbuddy')

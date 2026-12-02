@@ -96,6 +96,7 @@ def build(output):
         shutil.copy2(output / packages[mode]['file'], output / latest)
     result = {'skill_name': manifest['skill_name'], 'latest_version': version, 'release_date': manifest['release_date'],
               'packages': packages, 'automatic_update': False, 'target_platform_import': 'pending',
+              'build_id': manifest.get('build_id'), 'publication_status': manifest.get('publication_status', 'not_checked'),
               'release_url': f'https://github.com/EnderZhou/n8n-workflow-assistant/releases/tag/v{version}'}
     (output / 'latest.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return result
