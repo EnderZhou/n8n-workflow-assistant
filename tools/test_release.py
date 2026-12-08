@@ -30,7 +30,7 @@ def run(arguments, expected=0):
 def main(parser_root=None):
     assert NODE, 'Node >=18 required for release checks'
     manifest = json.loads((SKILL / 'assets/skill-version.json').read_text(encoding='utf-8'))
-    assert manifest['version'] == '1.2.0' and manifest['external_skill_dependencies'] == []
+    assert manifest['version'] == '1.2.1' and manifest['external_skill_dependencies'] == []
     passed.append('version-and-independent-skill')
     for file in SKILL.rglob('*'):
         if not file.is_file() or '__pycache__' in file.parts or file.suffix == '.pyc':
@@ -40,7 +40,15 @@ def main(parser_root=None):
             assert data.startswith(bytes.fromhex('89504e470d0a1a0a')) and len(data) <= 500000
             assert data[16:24] == bytes.fromhex('0000020000000200')
             continue
-        text = file.read_text(encoding='utf-8-sig')
+        if file == SKILL / 'assets/multisheet-example.xlsx':
+            with zipfile.ZipFile(file) as workbook:
+                assert workbook.testzip() is None
+                parts = [name for name in workbook.namelist() if not name.endswith('/')]
+                assert all(name.endswith(('.xml', '.rels')) for name in parts)
+                assert len([name for name in parts if name.startswith('xl/worksheets/')]) == 3
+                text = '\n'.join(workbook.read(name).decode('utf-8-sig') for name in parts)
+        else:
+            text = file.read_text(encoding='utf-8-sig')
         assert not re.search(r'leapmotor\.com|requested_ttype|LP-Windows|工号38174|\b(?:sk-|ghp_|gho_)[A-Za-z0-9_-]{20,}|[CD]:[/\\]', text, re.I), file.name
         if file.suffix == '.py':
             compile(text, str(file), 'exec')

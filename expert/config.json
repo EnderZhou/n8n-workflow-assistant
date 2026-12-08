@@ -1,6 +1,6 @@
 {
   "name": "n8n-workflow-expert",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "N8N automation workflow expert for workflow JSON design, API and Webhook integration, batch and file processing, AI tools and execution troubleshooting.",
   "author": {
     "name": "周鹏",

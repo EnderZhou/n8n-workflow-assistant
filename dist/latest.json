@@ -1,24 +1,26 @@
 {
   "skill_name": "n8n-workflow-assistant",
-  "latest_version": "1.0.0",
-  "release_date": "2026-10-26",
+  "latest_version": "1.2.1",
+  "release_date": "2026-12-08",
   "packages": {
     "standard": {
-      "file": "n8n-workflow-assistant-v1.0.0.zip",
-      "files": 22,
+      "file": "n8n-workflow-assistant-v1.2.1.zip",
+      "files": 42,
       "maxPathParts": 2,
-      "sha256": "1B57E78471D8D33EBAED17297D3205D3BF8D9F067209B08D03035E91F482E32D",
+      "sha256": "6C43E30DE1073DC8D2359A7C60CBE3CBCA8565476E82CD492A42DC02A2C6C686",
       "skill_entry": "SKILL.md"
     },
     "workbuddy": {
-      "file": "n8n-workflow-assistant-v1.0.0_WorkBuddy_import-ready.zip",
-      "files": 22,
+      "file": "n8n-workflow-assistant-v1.2.1_WorkBuddy_import-ready.zip",
+      "files": 42,
       "maxPathParts": 2,
-      "sha256": "2B4FE13DED937AFEE9DBD4B7F7F9ABABE367EEC9DDCDA94FCF983D3EC2E8CD74",
+      "sha256": "75B65CE685AE211C0832526C5657982A5317EF9740A94280892B483A1DD93A25",
       "skill_entry": "SKILL.md"
     }
   },
   "automatic_update": false,
   "target_platform_import": "pending",
-  "release_url": "https://github.com/EnderZhou/n8n-workflow-assistant/releases/tag/v1.0.0"
+  "build_id": "1.2.1-20261208-release",
+  "publication_status": "github-release",
+  "release_url": "https://github.com/EnderZhou/n8n-workflow-assistant/releases/tag/v1.2.1"
 }

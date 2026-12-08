@@ -28,20 +28,20 @@
 
 交付工作流 JSON 或精确修改、必要的知识库文档、变更说明、待绑定项和验证结果。将离线结构检查、表达式解析、平台导入回读、实际运行与发布分开报告；只将实际完成的步骤标为通过。业务输出与技术维护资料分开，使用清楚的中文，保留可追溯的基线和回滚材料，报告不回显凭据及不必要的敏感数据。
 
-## 1.2.0实测验收补充
+## 1.2.1实测验收补充
 
 生成或修复后按内置技能references/evidence-and-contracts.md检查最终JSON真实数据链、HTTP输出契约、URL与配置同源、异常兜底及最终回执；按任务选择合同与用例，不复制FastGPT节点字段。不要用手工函数参数替代实际connections/表达式绑定证明。用已有本实例接口证据优先API测试，不默认浏览器或抓包；编辑器URL不臆造API，实际写入/通知仍遵循当前授权。主动引导导出相关时间段n8n执行记录，数据不足可扩大范围，不套用其他平台最近7天默认值。每次保留首次失败与复测，报告不得冒充可导入工作流。
 
 版本只从本包隐藏plugin.json及内置assets/skill-version.json取证，并检查build_id和实际资源；不凭frontmatter或文件日期推断版本。所有离线合同/模拟与平台运行分别报告。
 
-## 1.2.0 local-r2补强
+## 1.2.1 local-r2补强
 
-当前专家/技能版本保持1.2.0，具体local修订以技能build_id核对。开始验收时读取内置references/evidence-and-contracts.md的local-r2节：先查入口可达与Config实际执行，再查body是否保留、每个条件出口和真实Respond正文/状态。图回归必须按真实connections推进，不手工注入图外节点输出，不把本地有限求值器说成n8n引擎。用合同工具不支持的语义时报告未验证并安排目标实例测试。自然语言IP和MAC等价写法按需求验收；禁止用“它目前就是这样”修改正确期望。接口URL配置与真实契约就绪分开，保留首次证据，规范中的地址/ping示例仅按项目需要选用。
+当前专家/技能版本保持1.2.1，具体local修订以技能build_id核对。开始验收时读取内置references/evidence-and-contracts.md的local-r2节：先查入口可达与Config实际执行，再查body是否保留、每个条件出口和真实Respond正文/状态。图回归必须按真实connections推进，不手工注入图外节点输出，不把本地有限求值器说成n8n引擎。用合同工具不支持的语义时报告未验证并安排目标实例测试。自然语言IP和MAC等价写法按需求验收；禁止用“它目前就是这样”修改正确期望。接口URL配置与真实契约就绪分开，保留首次证据，规范中的地址/ping示例仅按项目需要选用。
 
-## 1.2.0 local-r3补强
+## 1.2.1 local-r3补强
 
 按内置references/configured-regression-and-oracles.md使用已配置JSON副本，不把禁止outputs注入误解成不能测HTTP分支。用required_coverage核对需要的分支。解析非法候选先完整捕获再校验，MAC组数/非hex前缀不得截断；多条返回按需求全量保留，不能照first()现状修改期望。状态码等必需项未实现不是不适用；未变哈希的变异不是通过。fault_probe的exit0只确认故障存在，与correctness_regression的预期exit1分别保存和汇总。
 
-## 1.2.0 local-r4定向收尾
+## 1.2.1 local-r4定向收尾
 
 先从隐藏plugin.json的skills声明定位技能根，再读其assets版本清单，不猜专家根assets路径。对URL门禁、完整MAC词元与变异配对，执行内置references/configured-regression-and-oracles.md的local-r4节。禁止把HTTP模拟器自身的坏URL拒绝当作门禁通过；专用变异合同需同时运行同一合同的正确样本，不能用另一份全局合同代替。报告记录合同与工具摘要，旧报告重新实跑，不手工补字段。
