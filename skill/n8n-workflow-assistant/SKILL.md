@@ -3,7 +3,7 @@ name: n8n-workflow-assistant
 description: 用于明确涉及n8n的工作流生成、导出JSON修改、节点配置、表达式排障、批量与文件处理、AI工具编排和验证交付。优先使用最新实例证据；没有MCP时可交付离线候选。不用于与n8n无关的通用问答，不内置公司业务规则。
 ---
 
-# n8n工作流生成助手 v1.2.1
+# n8n工作流生成助手 v1.2.2
 
 根据需求生成可审查的n8n候选工作流，或在用户最新导出上做最小修改。把结构校验、表达式解析、目标实例导入、实际运行和发布分开报告。只有真正完成的步骤才标记通过。
 
@@ -70,3 +70,7 @@ python scripts/smoke_test.py
 local-r3的已配置副本、覆盖门禁、全量记录、状态码与变异角色，见[配置回归与验收依据](references/configured-regression-and-oracles.md)。不得将尚未实现的必需项改为不适用，不能以故障探针exit0代替正确行为回归失败。
 
 local-r4收尾：URL语法必须在HTTP前求值；MAC捕获不得提前限制组长度；每个不同合同的变异必须有同工具、同合同的通过正样本。细节见上述配置回归参考的local-r4节。
+
+## 依赖与权利说明
+
+非官方 n8n 工作流助手。方法参考 https://github.com/n8n-io/skills （Apache-2.0）及 https://github.com/czlonkowski/n8n-skills （MIT）。脚本使用 Python 和 Node.js，可选外部 @n8n/tournament。 原创部分采用 MIT。详见随包 NOTICE.txt。

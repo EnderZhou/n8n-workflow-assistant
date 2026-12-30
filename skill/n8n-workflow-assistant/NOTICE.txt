@@ -1,0 +1,14 @@
+n8n Workflow Assistant — independent project by 周鹏 (EnderZhou).
+Original content: MIT. Third-party rights are retained.
+Conceptual sources: n8n-io/skills (Apache-2.0), n8n GmbH and contributors;
+czlonkowski/n8n-skills (MIT), Romuald Członkowski and contributors.
+See skill/n8n-workflow-assistant/assets/source-records.json and bundled license copies.
+No upstream hooks, complete upstream skill modules, trademarks or production workflow exports are redistributed.
+
+非官方 n8n 工作流助手。方法参考 https://github.com/n8n-io/skills （Apache-2.0）及 https://github.com/czlonkowski/n8n-skills （MIT）。脚本使用 Python 和 Node.js，可选外部 @n8n/tournament。
+
+原创部分采用 MIT。项目地址 https://github.com/EnderZhou/n8n-workflow-assistant 。
+
+提交和许可副本见 assets/source-records.json 和 references/sources-and-licenses.md。社区项目 NOTICES 所列 hooks 未打包。外置解析器和 n8n 平台适用各自版本的许可。三表样例用于来源与去重验收。
+
+技能头像由作者使用 ChatGPT 生成，沿用原图。产品名称仅用于说明兼容范围，不代表官方背书。

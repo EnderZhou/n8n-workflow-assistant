@@ -1,0 +1,1 @@
+非官方 n8n 工作流助手。方法参考 https://github.com/n8n-io/skills （Apache-2.0）及 https://github.com/czlonkowski/n8n-skills （MIT）。脚本使用 Python 和 Node.js，可选外部 @n8n/tournament。 原创部分 MIT https://github.com/EnderZhou/n8n-workflow-assistant

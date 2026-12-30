@@ -30,7 +30,7 @@ def run(arguments, expected=0):
 def main(parser_root=None):
     assert NODE, 'Node >=18 required for release checks'
     manifest = json.loads((SKILL / 'assets/skill-version.json').read_text(encoding='utf-8'))
-    assert manifest['version'] == '1.2.1' and manifest['external_skill_dependencies'] == []
+    assert manifest['version'] == '1.2.2' and manifest['external_skill_dependencies'] == []
     passed.append('version-and-independent-skill')
     for file in SKILL.rglob('*'):
         if not file.is_file() or '__pycache__' in file.parts or file.suffix == '.pyc':

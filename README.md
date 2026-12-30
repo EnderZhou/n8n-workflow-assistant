@@ -1,6 +1,6 @@
 # n8n工作流生成助手
 
-当前发行版本 **1.2.1**，独立维护的中文自包含Skill。整合官方/社区方法与真实项目经验，帮助生成、修改、调试和验证n8n工作流。
+当前发行版本 **1.2.2**，独立维护的中文自包含Skill。整合官方/社区方法与真实项目经验，帮助生成、修改、调试和验证n8n工作流。
 
 支持Webhook/API、定时任务、批量分页、Excel/CSV及二进制、Data Tables、AI/RAG/工具调用、错误恢复与交付。保留最新导出，重点检查数据完整性、字段优先级、真实HTTP返回及错误原因。没有MCP时可交付离线候选，不虚构线上验证。
 
@@ -37,3 +37,7 @@ python tools/build_release.py
 ## 1.2.1 更新
 
 新增三表脱敏工作簿和分组只读查询失败回归示例。
+
+## 依赖与权利说明
+
+非官方 n8n 工作流助手。方法参考 https://github.com/n8n-io/skills （Apache-2.0）及 https://github.com/czlonkowski/n8n-skills （MIT）。脚本使用 Python 和 Node.js，可选外部 @n8n/tournament。 原创部分采用 MIT。详见 [随包声明](skill/n8n-workflow-assistant/NOTICE.txt)。发布前运行 `python verify_rights.py 发行包.zip`，逐一检查技能及专家包。
