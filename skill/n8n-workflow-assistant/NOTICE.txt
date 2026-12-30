@@ -12,3 +12,5 @@ No upstream hooks, complete upstream skill modules, trademarks or production wor
 提交和许可副本见 assets/source-records.json 和 references/sources-and-licenses.md。社区项目 NOTICES 所列 hooks 未打包。外置解析器和 n8n 平台适用各自版本的许可。三表样例用于来源与去重验收。
 
 技能头像由作者使用 ChatGPT 生成，沿用原图。产品名称仅用于说明兼容范围，不代表官方背书。
+
+1.2.2 的三表样例由 tools/make_fixture.py 从零生成。构建工具 XlsxWriter 3.3.7（BSD-2-Clause，https://github.com/jmcnamara/XlsxWriter）不随包分发。无需安装该库即可使用工作簿。

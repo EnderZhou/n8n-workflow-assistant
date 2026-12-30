@@ -40,3 +40,5 @@
 ## 1.0.0 · 2026-10-26
 
 首次独立发布。中文自包含指南、两份安全工作流脚手架、生成/结构校验/差异审查工具、WorkBuddy包元数据与资源完整性校验。来源与许可证可追溯；无公司业务规则。
+
+1.2.2 的三表样例由 tools/make_fixture.py 从零生成。构建工具 XlsxWriter 3.3.7（BSD-2-Clause，https://github.com/jmcnamara/XlsxWriter）不随包分发。无需安装该库即可使用工作簿。

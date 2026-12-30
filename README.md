@@ -41,3 +41,5 @@ python tools/build_release.py
 ## 依赖与权利说明
 
 非官方 n8n 工作流助手。方法参考 https://github.com/n8n-io/skills （Apache-2.0）及 https://github.com/czlonkowski/n8n-skills （MIT）。脚本使用 Python 和 Node.js，可选外部 @n8n/tournament。 原创部分采用 MIT。详见 [随包声明](skill/n8n-workflow-assistant/NOTICE.txt)。发布前运行 `python verify_rights.py 发行包.zip`，逐一检查技能及专家包。
+
+1.2.2 的三表样例由 tools/make_fixture.py 从零生成。构建工具 XlsxWriter 3.3.7（BSD-2-Clause，https://github.com/jmcnamara/XlsxWriter）不随包分发。无需安装该库即可使用工作簿。

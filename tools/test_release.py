@@ -43,6 +43,31 @@ def main(parser_root=None):
         if file == SKILL / 'assets/multisheet-example.xlsx':
             with zipfile.ZipFile(file) as workbook:
                 assert workbook.testzip() is None
+                from xml.etree import ElementTree as ET
+                def xml(part):
+                    return ET.fromstring(workbook.read('xl/' + part + '.xml'))
+                assert [x.get('name') for x in xml('workbook').findall('.//{*}sheet')] == ['明细', '副本', '空表']
+                strings = [''.join(x.itertext()) for x in xml('sharedStrings')]
+                seen, hidden = [], []
+                for index, count in enumerate([4, 2, 0], 1):
+                    sheet = xml(f'worksheets/sheet{index}')
+                    assert not sheet.findall('.//{*}f')
+                    rows = sheet.findall('.//{*}row')
+                    assert len(rows) == count
+                    if not rows:
+                        continue
+                    def values(row):
+                        return [strings[int(c.find('{*}v').text)] for c in row.findall('{*}c')]
+                    fields = values(rows[0])
+                    assert fields == ['设备名称', '序列号', 'MAC']
+                    for row in rows[1:]:
+                        item = dict(zip(fields, values(row)))
+                        assert item['序列号'].startswith('02:FA:CE:00:11:')
+                        assert item['MAC'].startswith('02:FA:CE:00:22:')
+                        (hidden if row.get('hidden') == '1' else seen).append(item['MAC'])
+                assert [v[-2:] for v in seen] == ['01', '02', '02'] and len(set(seen)) == 2
+                assert hidden == ['02:FA:CE:00:22:03']
+                assert not any('externalLinks' in k for k in workbook.namelist())
                 parts = [name for name in workbook.namelist() if not name.endswith('/')]
                 assert all(name.endswith(('.xml', '.rels')) for name in parts)
                 assert len([name for name in parts if name.startswith('xl/worksheets/')]) == 3

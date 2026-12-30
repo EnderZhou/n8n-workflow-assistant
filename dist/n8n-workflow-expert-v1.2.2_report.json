@@ -1,0 +1,15 @@
+{
+  "artifact_role": "expert-package-validation-report",
+  "importable_workflow": false,
+  "version": "1.2.2",
+  "embedded_skill_version": "1.2.2",
+  "build_id": "1.2.2-20261230-release",
+  "file": "n8n-workflow-expert-v1.2.2_WorkBuddy_expert.zip",
+  "sha256": "c744edb99cc9a20a7bb6178f6a9002d7abefe47d81877cf2c0382d02796b28fd",
+  "files": 48,
+  "embedded_skill_byte_identical": true,
+  "zip_crc": "passed",
+  "extracted_smoke": "passed",
+  "client_import": "not_verified",
+  "marketplace": "not_submitted"
+}
