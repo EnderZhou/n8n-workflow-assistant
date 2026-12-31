@@ -6,6 +6,12 @@
 
 本项目不是n8n官方产品。来源、固定提交和许可见[来源说明](skill/n8n-workflow-assistant/references/sources-and-licenses.md)；不含公司业务规则、生产配置或密钥。无需安装其他Skill。
 
+## 各平台入口
+
+- WorkBuddy 技能 · [n8n工作流生成助手](https://www.workbuddy.cn/share/asset?shareCode=8onpf7ri0xtOiMB7x6EJ40&sig=dBb8BdfgEU2AbnTS)
+- WorkBuddy 专家 · [N8N自动化工作流专家](https://www.workbuddy.cn/share/asset?shareCode=Hb0uCkUgt3cXeTb9lKLyFm&sig=R7DbInpx8x4Tpk17)
+- 技能平台 · [SkillHub](https://skillhub.cn/skills/indiv-enderzhou/n8n-workflow-assistant) · [ClawHub](https://clawhub.ai/enderzhou/n8n-workflow-assistant) · [魔搭 ModelScope](https://www.modelscope.cn/skills/zptxwd/n8n-workflow-assistant) · [技能派](https://skillpie.cn/skills?skill=n8n-workflow-assistant)
+
 ## 下载和使用
 
 - [WorkBuddy专用最新版](https://github.com/EnderZhou/n8n-workflow-assistant/releases/latest/download/n8n-workflow-assistant-WorkBuddy-latest.zip)
